@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Slam Book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Pacifico&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3e8ff; /* Soft lavender background */
+        }
+        .min-h-screen-minus-nav {
+            min-height: calc(100vh - 80px); /* Adjust based on navbar height */
+        }
+        .text-gradient {
+            background-image: linear-gradient(45deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .animate-bounce-click:active {
+            animation: bounce 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-lavender-50 text-slate-800">
+
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+
+        // A helper function to get the SVG icon JSX based on a string name.
+        const getIcon = (name, props) => {
+            switch (name) {
+                case 'Mail':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-mail"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>;
+                case 'LogIn':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-in"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>;
+                case 'UserPlus':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user-plus"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>;
+                case 'Info':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>;
+                case 'Home':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-home"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+                case 'FileQuestion':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-question"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M10 10.3c.6-.4 1.4-1 2-1s1.4.4 2 .8c.6.4 1.2 1 1.2 1.6V16"/><path d="M13.5 16H13.51"/><path d="M14.1 19.1c.9-.7 1.2-2.1-.4-2.8s-2.9.4-3.8 1.1"/></svg>;
+                case 'FileText':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L15.5 2z"/><path d="M15 2v6h6"/><path d="M10 11h4"/><path d="M10 15h4"/><path d="M10 19h4"/></svg>;
+                case 'Share2':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-share-2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>;
+                case 'Trash2':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>;
+                case 'LogOut':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>;
+                case 'Clipboard':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-clipboard-copy"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v5"/><path d="M21 14H11a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2z"/><path d="M11 14v-1a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"/></svg>;
+                case 'Menu':
+                    return <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+                default:
+                    return null;
+            }
+        };
+
+        // MessageBox component for showing notifications
+        const MessageBox = ({ text, type, onClose }) => {
+            if (!text) return null;
+
+            const bgColor = type === 'success' ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : 'bg-rose-100 border-rose-400 text-rose-700';
+
+            return (
+                <div className={`fixed top-4 left-1/2 -translate-x-1/2 max-w-sm w-full p-4 rounded-full border ${bgColor} shadow-lg z-50 animate-fadeIn`}>
+                    <div className="flex items-center justify-between">
+                        <p>{text}</p>
+                        <button onClick={onClose} className="text-gray-500 hover:text-gray-800 focus:outline-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main navigation layout component
+        const MainLayout = ({ user, currentPage, setCurrentPage, showMessage, showMobileNav, setShowMobileNav, questionUserId, setUser, children }) => {
+            const navItems = [
+                { name: 'Home', page: 'home', icon: 'Home', showWhenLoggedIn: false, showWhenLoggedOut: true },
+                { name: 'Login', page: 'login', icon: 'LogIn', showWhenLoggedIn: false, showWhenLoggedOut: true },
+                { name: 'Register', page: 'register', icon: 'UserPlus', showWhenLoggedIn: false, showWhenLoggedOut: true },
+                { name: 'My Questions', page: 'questions', icon: 'FileQuestion', showWhenLoggedIn: true, showWhenLoggedOut: false },
+                { name: 'My Report', page: 'report', icon: 'FileText', showWhenLoggedIn: true, showWhenLoggedOut: false },
+                { name: 'About', page: 'about', icon: 'Info', showWhenLoggedIn: false, showWhenLoggedOut: false },
+                { name: 'Contact', page: 'contact', icon: 'Mail', showWhenLoggedIn: false, showWhenLoggedOut: false },
+                { name: 'Logout', page: 'logout', icon: 'LogOut', showWhenLoggedIn: true, showWhenLoggedOut: false },
+            ];
+
+            const handleLogout = () => {
+                setUser(null);
+                setCurrentPage('home');
+                showMessage('Logged out successfully!', 'success');
+            };
+
+            return (
+                <div className="flex flex-col min-h-screen bg-lavender-50">
+                    <nav className="bg-white shadow-md p-4 flex items-center justify-between">
+                        <h1 className="text-xl md:text-2xl font-bold text-gradient font-pacifico">Digital Slam Book</h1>
+                        
+                        <div className="md:hidden">
+                            <button onClick={() => setShowMobileNav(!showMobileNav)} className="text-slate-600 hover:text-slate-900 focus:outline-none">
+                                {getIcon('Menu', { className: "h-6 w-6" })}
+                            </button>
+                        </div>
+                        
+                        <div className="hidden md:flex space-x-4">
+                            {navItems.map(item => {
+                                if ((user && item.showWhenLoggedIn) || (!user && item.showWhenLoggedOut) || (!item.showWhenLoggedIn && !item.showWhenLoggedOut)) {
+                                    return (
+                                        <button
+                                            key={item.page}
+                                            onClick={() => item.page === 'logout' ? handleLogout() : setCurrentPage(item.page)}
+                                            className={`flex items-center space-x-2 px-3 py-2 rounded-full font-medium transition-colors animate-bounce-click ${
+                                                currentPage === item.page
+                                                    ? 'bg-purple-200 text-purple-900 shadow-inner'
+                                                    : 'text-slate-600 hover:bg-purple-100'
+                                            }`}
+                                        >
+                                            {getIcon(item.icon, { className: "h-5 w-5" })}
+                                            <span>{item.name}</span>
+                                        </button>
+                                    );
+                                }
+                                return null;
+                            })}
+                        </div>
+                    </nav>
+
+                    {showMobileNav && (
+                        <div className="md:hidden bg-white shadow-lg p-4 space-y-2 animate-fadeIn">
+                            {navItems.map(item => {
+                                if ((user && item.showWhenLoggedIn) || (!user && item.showWhenLoggedOut) || (!item.showWhenLoggedIn && !item.showWhenLoggedOut)) {
+                                    return (
+                                        <button
+                                            key={item.page}
+                                            onClick={() => {
+                                                setShowMobileNav(false);
+                                                item.page === 'logout' ? handleLogout() : setCurrentPage(item.page);
+                                            }}
+                                            className={`flex items-center space-x-2 w-full px-3 py-2 rounded-full font-medium transition-colors ${
+                                                currentPage === item.page
+                                                    ? 'bg-purple-200 text-purple-900'
+                                                    : 'text-slate-600 hover:bg-purple-100'
+                                            }`}
+                                        >
+                                            {getIcon(item.icon, { className: "h-5 w-5" })}
+                                            <span>{item.name}</span>
+                                        </button>
+                                    );
+                                }
+                                return null;
+                            })}
+                        </div>
+                    )}
+                    
+                    <main className="flex-grow p-4 md:p-8">
+                        {children}
+                    </main>
+
+                    <footer className="bg-white shadow-md p-4 text-center text-slate-600">
+                        Digital Slam Book. 
+                    </footer>
+                </div>
+            );
+        };
+
+        // NEW: Home Page Component
+        const HomePage = ({ setCurrentPage }) => {
+            return (
+                <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn text-center">
+                    <h2 className="text-5xl font-extrabold text-gradient mb-4 font-pacifico">Welcome to the Digital Slam Book!</h2>
+                    <p className="text-lg text-slate-600 mb-8">
+                        The modern, magical way to collect sweet memories and funny stories from your friends.
+                    </p>
+                    
+                    <div className="relative mb-12">
+                        <img src="sample.jpg" alt="Friends sharing memories, a metaphor for the slam book" className="rounded-3xl shadow-lg w-full h-80 object-cover" />
+                        <div className="absolute inset-0 bg-purple-500 bg-opacity-30 rounded-3xl"></div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <p className="text-white text-3xl md:text-5xl font-bold font-pacifico animate-fadeIn">Capture Your Story</p>
+                        </div>
+                    </div>
+                    
+                    <div className="grid md:grid-cols-2 gap-8 items-center mb-12">
+                        <div className="text-left">
+                            <h3 className="text-2xl font-bold text-slate-800 mb-4">How it Works:</h3>
+                            <ul className="space-y-3 text-slate-600">
+                                <li className="flex items-center space-x-3">
+                                    <img src="create.png" alt="Create icon" className="h-8 w-8" />
+                                    <span>**Create** your personalized slam book with custom questions.</span>
+                                </li>
+                                <li className="flex items-center space-x-3">
+                                    <img src="send.png" alt="Share icon" className="h-8 w-8" />
+                                    <span>**Share** the unique link with all your friends.</span>
+                                </li>
+                                <li className="flex items-center space-x-3">
+                                    <img src="read.png" alt="Read icon" className="h-8 w-8" />
+                                    <span>**Read** their heartfelt answers in your private report!</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="p-4 bg-yellow-100 rounded-2xl">
+                           <img src="sample4.jpg" alt="A pastel-themed scrapbook" className="rounded-md shadow-md" />
+                        </div>
+                    </div>
+                    <div className="flex flex-col md:flex-row justify-center gap-4">
+                        <button
+                            onClick={() => setCurrentPage('register')}
+                            className="bg-purple-500 text-white py-3 px-8 rounded-full font-semibold text-lg hover:bg-purple-600 transition-all transform hover:scale-105 animate-bounce-click"
+                        >
+                            Get Started Now!
+                        </button>
+                        <button
+                            onClick={() => setCurrentPage('login')}
+                            className="bg-white text-purple-500 border border-purple-500 py-3 px-8 rounded-full font-semibold text-lg hover:bg-purple-50 transition-all transform hover:scale-105 animate-bounce-click"
+                        >
+                            Already a Member? Log In
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        // Login Page Component
+        const LoginPage = ({ setCurrentPage, showMessage, setUser }) => {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+
+            const handleLogin = async (e) => {
+                e.preventDefault();
+                try {
+                    const response = await fetch('api.php?action=login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password }),
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        setUser({ id: result.user_id });
+                        setCurrentPage('questions');
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Login failed. Please try again.', 'error');
+                    console.error('Login error:', error);
+                }
+            };
+
+            return (
+                <div className="max-w-md mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-3xl font-bold text-center mb-6 text-gradient">Welcome Back!</h2>
+                    <form onSubmit={handleLogin} className="space-y-4">
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <button type="submit" className="w-full bg-purple-500 text-white py-2 px-4 rounded-full font-semibold hover:bg-purple-600 transition-colors animate-bounce-click">
+                            Log In
+                        </button>
+                    </form>
+                    <p className="mt-4 text-center text-slate-600">
+                        Don't have an account? <button onClick={() => setCurrentPage('register')} className="text-purple-600 hover:underline">Register</button>
+                    </p>
+                </div>
+            );
+        };
+
+        // Register Page Component
+        const RegisterPage = ({ setCurrentPage, showMessage }) => {
+            const [name, setName] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+
+            const handleRegister = async (e) => {
+                e.preventDefault();
+                try {
+                    const response = await fetch('api.php?action=register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, password }),
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        setCurrentPage('login');
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Registration failed. Please try again.', 'error');
+                    console.error('Registration error:', error);
+                }
+            };
+
+            return (
+                <div className="max-w-md mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-3xl font-bold text-center mb-6 text-gradient">Join the Fun!</h2>
+                    <form onSubmit={handleRegister} className="space-y-4">
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Name</label>
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <button type="submit" className="w-full bg-purple-500 text-white py-2 px-4 rounded-full font-semibold hover:bg-purple-600 transition-colors animate-bounce-click">
+                            Register
+                        </button>
+                    </form>
+                    <p className="mt-4 text-center text-slate-600">
+                        Already have an account? <button onClick={() => setCurrentPage('login')} className="text-purple-600 hover:underline">Log In</button>
+                    </p>
+                </div>
+            );
+        };
+
+        // My Questions Page Component
+        const MyQuestionsPage = ({ user, showMessage, questionUserId, setCurrentPage }) => {
+            const [questions, setQuestions] = useState(Array(10).fill(''));
+            const [imageField, setImageField] = useState('');
+            const [videoField, setVideoField] = useState('');
+            const [questionId, setQuestionId] = useState(null);
+            const [userName, setUserName] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const fetchQuestions = async () => {
+                setLoading(true);
+                try {
+                    const response = await fetch(`api.php?action=getQuestions&user_id=${user.id}`);
+                    const result = await response.json();
+                    if (result.success && result.data) {
+                        const fetchedQuestions = [
+                            result.data.q1, result.data.q2, result.data.q3, result.data.q4, result.data.q5,
+                            result.data.q6, result.data.q7, result.data.q8, result.data.q9, result.data.q10,
+                        ];
+                        setQuestions(fetchedQuestions);
+                        setImageField(result.data.image_field || '');
+                        setVideoField(result.data.video_field || '');
+                        setQuestionId(result.data.id);
+                        setUserName(result.data.user_name);
+                    } else {
+                        // Questions don't exist, so we can save a new set
+                        setQuestions(Array(10).fill(''));
+                        setImageField('');
+                        setVideoField('');
+                        setQuestionId(null);
+                    }
+                } catch (error) {
+                    showMessage('Failed to fetch questions.', 'error');
+                    console.error('Fetch questions error:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            useEffect(() => {
+                fetchQuestions();
+            }, [user]);
+
+            const handleQuestionChange = (index, value) => {
+                const newQuestions = [...questions];
+                newQuestions[index] = value;
+                setQuestions(newQuestions);
+            };
+
+            const handleSaveQuestions = async () => {
+                const questionsToSend = questions.map(q => q || null);
+                
+                try {
+                    const response = await fetch('api.php?action=saveQuestions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: user.id,
+                            questions: questionsToSend,
+                            image_field: imageField,
+                            video_field: videoField
+                        }),
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        fetchQuestions(); // Refetch to get the new question ID if it was an insert
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Failed to save questions.', 'error');
+                    console.error('Save questions error:', error);
+                }
+            };
+
+            const handleShareLink = () => {
+                if (questionId) {
+                    const shareUrl = `${window.location.origin}${window.location.pathname}?page=answer&question_id=${questionId}`;
+                    navigator.clipboard.writeText(shareUrl).then(() => {
+                        showMessage('Share link copied to clipboard!', 'success');
+                    }).catch(err => {
+                        showMessage('Failed to copy link.', 'error');
+                        console.error('Copy to clipboard error:', err);
+                    });
+                } else {
+                    showMessage('Please save your questions first to get a shareable link.', 'error');
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="flex justify-center items-center h-full">
+                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-t-purple-500 border-purple-200"></div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-3xl font-bold text-center mb-6 text-gradient">My Slam Book Questions</h2>
+                    <p className="text-center text-slate-600 mb-6">
+                        Customize the 10 questions for your friends to answer. You can also add a field for them to upload a picture or a video URL.
+                    </p>
+                    <div className="space-y-4">
+                        {questions.map((q, index) => (
+                            <div key={index}>
+                                <label className="block text-slate-700 font-medium mb-1">Question {index + 1}</label>
+                                <input
+                                    type="text"
+                                    value={q}
+                                    onChange={(e) => handleQuestionChange(index, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    placeholder={`Question ${index + 1}`}
+                                />
+                            </div>
+                        ))}
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Image Field Label (e.g., 'Upload a selfie with me')</label>
+                            <input
+                                type="text"
+                                value={imageField}
+                                onChange={(e) => setImageField(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                placeholder="Optional: Label for an image upload field"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Video Field Label (e.g., 'Share your favorite memory video')</label>
+                            <input
+                                type="text"
+                                value={videoField}
+                                onChange={(e) => setVideoField(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                placeholder="Optional: Label for a video URL field"
+                            />
+                        </div>
+                        <div className="flex space-x-4 pt-4">
+                            <button
+                                onClick={handleSaveQuestions}
+                                className="flex-1 bg-green-500 text-white py-3 px-4 rounded-full font-semibold hover:bg-green-600 transition-colors animate-bounce-click"
+                            >
+                                Save Questions
+                            </button>
+                            <button
+                                onClick={handleShareLink}
+                                className="flex-1 bg-purple-500 text-white py-3 px-4 rounded-full font-semibold hover:bg-purple-600 transition-colors flex items-center justify-center space-x-2 animate-bounce-click"
+                            >
+                                {getIcon('Share2', { className: "h-5 w-5" })}
+                                <span>Share Link</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Answer Page Component (for friends to fill out)
+        const AnswerPage = ({ showMessage }) => {
+            const [questions, setQuestions] = useState(null);
+            const [answers, setAnswers] = useState(Array(10).fill(''));
+            const [friendName, setFriendName] = useState('');
+            const [imageFile, setImageFile] = useState(null);
+            const [videoUrl, setVideoUrl] = useState('');
+            const [loading, setLoading] = useState(true);
+            const [submitting, setSubmitting] = useState(false);
+            const [questionId, setQuestionId] = useState(null);
+
+            useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const id = params.get('question_id');
+                if (id) {
+                    setQuestionId(id);
+                    fetchQuestions(id);
+                } else {
+                    showMessage('Invalid share link. No question ID found.', 'error');
+                    setLoading(false);
+                }
+            }, []);
+
+            const fetchQuestions = async (id) => {
+                try {
+                    const response = await fetch(`api.php?action=getQuestions&user_id=${id}`);
+                    const result = await response.json();
+                    if (result.success && result.data) {
+                        setQuestions(result.data);
+                    } else {
+                        showMessage('Could not find questions for this user.', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Failed to fetch questions.', 'error');
+                    console.error('Fetch questions error:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleAnswerChange = (index, value) => {
+                const newAnswers = [...answers];
+                newAnswers[index] = value;
+                setAnswers(newAnswers);
+            };
+
+            const handleImageChange = (e) => {
+                setImageFile(e.target.files[0]);
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setSubmitting(true);
+
+                const formData = new FormData();
+                formData.append('question_id', questions.id);
+                formData.append('friend_name', friendName);
+                formData.append('video_url', videoUrl);
+                answers.forEach((a, index) => {
+                    formData.append(`a${index + 1}`, a);
+                });
+                if (imageFile) {
+                    formData.append('image', imageFile);
+                }
+
+                try {
+                    const response = await fetch('api.php?action=saveAnswers', {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        setAnswers(Array(10).fill(''));
+                        setFriendName('');
+                        setImageFile(null);
+                        setVideoUrl('');
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Failed to submit answers.', 'error');
+                    console.error('Submit answers error:', error);
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="flex justify-center items-center h-full">
+                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-t-purple-500 border-purple-200"></div>
+                    </div>
+                );
+            }
+
+            if (!questions) {
+                return <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl text-center text-rose-500 animate-fadeIn">Sorry, we couldn't find a slam book to fill out. The link may be invalid.</div>;
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-3xl font-bold text-center mb-2 text-gradient">Slam Book for {questions.user_name}</h2>
+                    <p className="text-center text-slate-600 mb-6">Fill out the questions below to share your answers! 💌</p>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                            <label className="block text-slate-700 font-medium mb-1">Your Name</label>
+                            <input
+                                type="text"
+                                value={friendName}
+                                onChange={(e) => setFriendName(e.target.value)}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        {questions.q1 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q1}</label>
+                                <textarea
+                                    value={answers[0]}
+                                    onChange={(e) => handleAnswerChange(0, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q2 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q2}</label>
+                                <textarea
+                                    value={answers[1]}
+                                    onChange={(e) => handleAnswerChange(1, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q3 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q3}</label>
+                                <textarea
+                                    value={answers[2]}
+                                    onChange={(e) => handleAnswerChange(2, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q4 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q4}</label>
+                                <textarea
+                                    value={answers[3]}
+                                    onChange={(e) => handleAnswerChange(3, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q5 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q5}</label>
+                                <textarea
+                                    value={answers[4]}
+                                    onChange={(e) => handleAnswerChange(4, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q6 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q6}</label>
+                                <textarea
+                                    value={answers[5]}
+                                    onChange={(e) => handleAnswerChange(5, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q7 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q7}</label>
+                                <textarea
+                                    value={answers[6]}
+                                    onChange={(e) => handleAnswerChange(6, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q8 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q8}</label>
+                                <textarea
+                                    value={answers[7]}
+                                    onChange={(e) => handleAnswerChange(7, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q9 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q9}</label>
+                                <textarea
+                                    value={answers[8]}
+                                    onChange={(e) => handleAnswerChange(8, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.q10 && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.q10}</label>
+                                <textarea
+                                    value={answers[9]}
+                                    onChange={(e) => handleAnswerChange(9, e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    rows="2"
+                                ></textarea>
+                            </div>
+                        )}
+                        {questions.image_field && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.image_field}</label>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100"
+                                />
+                            </div>
+                        )}
+                        {questions.video_field && (
+                            <div>
+                                <label className="block text-slate-700 font-medium mb-1">{questions.video_field}</label>
+                                <input
+                                    type="url"
+                                    value={videoUrl}
+                                    onChange={(e) => setVideoUrl(e.target.value)}
+                                    className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                    placeholder="Enter a video URL (e.g., YouTube, Vimeo)"
+                                />
+                            </div>
+                        )}
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="w-full bg-purple-500 text-white py-3 px-4 rounded-full font-semibold hover:bg-purple-600 transition-colors disabled:opacity-50 animate-bounce-click"
+                        >
+                            {submitting ? 'Submitting...' : 'Submit Answers'}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        // My Report Page Component
+        const ReportPage = ({ user, showMessage }) => {
+            const [reportData, setReportData] = useState([]);
+            const [userQuestions, setUserQuestions] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            const fetchData = async () => {
+                setLoading(true);
+                try {
+                    const [reportResponse, questionsResponse] = await Promise.all([
+                        fetch(`api.php?action=getReport&user_id=${user.id}`),
+                        fetch(`api.php?action=getQuestions&user_id=${user.id}`)
+                    ]);
+
+                    const reportResult = await reportResponse.json();
+                    const questionsResult = await questionsResponse.json();
+
+                    if (reportResult.success) {
+                        setReportData(reportResult.data);
+                    } else {
+                        showMessage(reportResult.message, 'error');
+                        setReportData([]);
+                    }
+
+                    if (questionsResult.success) {
+                        setUserQuestions(questionsResult.data);
+                    } else {
+                        showMessage(questionsResult.message, 'error');
+                        setUserQuestions(null);
+                    }
+
+                } catch (error) {
+                    showMessage('Failed to fetch data.', 'error');
+                    console.error('Fetch report data error:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            useEffect(() => {
+                fetchData();
+            }, [user]);
+
+            const handleDeleteAnswer = async (answerId) => {
+                try {
+                    const response = await fetch(`api.php?action=deleteAnswer&id=${answerId}`, { method: 'DELETE' });
+                    const result = await response.json();
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        fetchData();
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Failed to delete answer.', 'error');
+                    console.error('Delete answer error:', error);
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="flex justify-center items-center h-full">
+                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-t-purple-500 border-purple-200"></div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-3xl font-bold text-center mb-6 text-gradient">My Slam Book Report</h2>
+                    {reportData.length === 0 ? (
+                        <p className="text-center text-slate-600">No answers have been submitted yet. Share your link to get started! 💌</p>
+                    ) : (
+                        <div className="space-y-8">
+                            {reportData.map((answer) => (
+                                <div key={answer.id} className="p-6 bg-purple-50 rounded-2xl border border-purple-200 shadow-sm relative animate-fadeIn">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">{answer.friend_name} answered...</h3>
+                                    <p className="text-sm text-slate-500 mb-4">Submitted on: {new Date(answer.created_at).toLocaleString()}</p>
+                                    
+                                    <button
+                                        onClick={() => handleDeleteAnswer(answer.id)}
+                                        className="absolute top-4 right-4 text-rose-500 hover:text-rose-700 transition-colors animate-bounce-click"
+                                    >
+                                        {getIcon('Trash2', { className: "h-5 w-5" })}
+                                    </button>
+
+                                    <div className="space-y-4">
+                                        {userQuestions && userQuestions.q1 && answer.a1 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q1}</p>
+                                                <p className="text-slate-600 italic">"{answer.a1}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q2 && answer.a2 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q2}</p>
+                                                <p className="text-slate-600 italic">"{answer.a2}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q3 && answer.a3 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q3}</p>
+                                                <p className="text-slate-600 italic">"{answer.a3}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q4 && answer.a4 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q4}</p>
+                                                <p className="text-slate-600 italic">"{answer.a4}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q5 && answer.a5 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q5}</p>
+                                                <p className="text-slate-600 italic">"{answer.a5}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q6 && answer.a6 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q6}</p>
+                                                <p className="text-slate-600 italic">"{answer.a6}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q7 && answer.a7 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q7}</p>
+                                                <p className="text-slate-600 italic">"{answer.a7}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q8 && answer.a8 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q8}</p>
+                                                <p className="text-slate-600 italic">"{answer.a8}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q9 && answer.a9 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q9}</p>
+                                                <p className="text-slate-600 italic">"{answer.a9}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.q10 && answer.a10 && (
+                                            <div className="border-b border-purple-100 pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.q10}</p>
+                                                <p className="text-slate-600 italic">"{answer.a10}"</p>
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.image_field && answer.image_url && (
+                                            <div className="pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.image_field}</p>
+                                                <img src={answer.image_url} alt="Friend's submission" className="mt-2 rounded-md max-w-full h-auto shadow-md" />
+                                            </div>
+                                        )}
+                                        {userQuestions && userQuestions.video_field && answer.video_url && (
+                                            <div className="pb-2">
+                                                <p className="font-semibold text-purple-700">{userQuestions.video_field}</p>
+                                                <a href={answer.video_url} target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:underline">{answer.video_url}</a>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // About Us Page Component
+        const AboutPage = () => {
+            return (
+                <div className="max-w-4xl mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-4xl font-bold text-center text-gradient mb-6">About the Digital Slam Book 💖</h2>
+                    <p className="text-lg text-slate-600 leading-relaxed mb-6">
+                        The Digital Slam Book is a modern twist on a classic schoolyard tradition. We've taken the fun of passing around a book for friends to fill out and brought it online. Now you can easily create, share, and collect memories with friends, no matter where they are.
+                    </p>
+
+                    <p className="text-lg text-slate-600 leading-relaxed mb-6">
+                        Our mission is to help people reconnect and create new memories in a simple, digital format. Whether you're looking to share funny stories, favorite memories, or just see what your friends have to say, the Digital Slam Book makes it easy and fun.
+                    </p>
+                    <div className="grid md:grid-cols-2 gap-8 text-center">
+                        <div className="p-6 bg-pink-50 rounded-2xl shadow-md">
+                            <h3 className="text-2xl font-semibold text-pink-800 mb-2">Our Vision</h3>
+                            <p className="text-pink-600">To be the go-to platform for capturing and sharing personal memories and friendship stories online.</p>
+                        </div>
+                        <div className="p-6 bg-teal-50 rounded-2xl shadow-md">
+                            <h3 className="text-2xl font-semibold text-teal-800 mb-2">Our Values</h3>
+                            <p className="text-teal-600">Simplicity, connection, and nostalgia are at the heart of everything we do.</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Contact Us Page Component with form
+        const ContactPage = ({ showMessage }) => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                subject: '',
+                message: ''
+            });
+            const [submitting, setSubmitting] = useState(false);
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prevData => ({ ...prevData, [name]: value }));
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setSubmitting(true);
+                
+                try {
+                    const response = await fetch('api.php?action=contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        setFormData({ name: '', email: '', subject: '', message: '' });
+                    } else {
+                        showMessage(result.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('An error occurred. Please try again.', 'error');
+                    console.error('Contact form submission error:', error);
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            return (
+                <div className="max-w-lg mx-auto p-8 bg-white rounded-3xl shadow-xl animate-fadeIn">
+                    <h2 className="text-4xl font-bold text-center text-gradient mb-6">Contact Us</h2>
+                    <p className="text-center text-slate-600 mb-6">
+                        We'd love to hear from you! Send us a message and we'll get back to you as soon as possible.
+                    </p>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                            <label htmlFor="name" className="block text-slate-700 font-medium mb-1">Your Name</label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="email" className="block text-slate-700 font-medium mb-1">Your Email</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="subject" className="block text-slate-700 font-medium mb-1">Subject</label>
+                            <input
+                                type="text"
+                                id="subject"
+                                name="subject"
+                                value={formData.subject}
+                                onChange={handleChange}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-full focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="message" className="block text-slate-700 font-medium mb-1">Message</label>
+                            <textarea
+                                id="message"
+                                name="message"
+                                value={formData.message}
+                                onChange={handleChange}
+                                className="w-full px-4 py-2 border border-purple-300 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-purple-50"
+                                rows="4"
+                                required
+                            ></textarea>
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="w-full bg-purple-500 text-white py-3 px-4 rounded-full font-semibold hover:bg-purple-600 transition-colors disabled:opacity-50 animate-bounce-click"
+                        >
+                            {submitting ? 'Sending...' : 'Send Message'}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+        
+        // This is the main App component that handles routing
+        const App = () => {
+            const [user, setUser] = useState(null);
+            const [currentPage, setCurrentPage] = useState('home');
+            const [message, setMessage] = useState(null);
+            const [showMobileNav, setShowMobileNav] = useState(false);
+            const [questionUserId, setQuestionUserId] = useState(null);
+
+            // A simple function to display messages
+            const showMessage = (text, type = 'success') => {
+                setMessage({ text, type });
+                setTimeout(() => setMessage(null), 5000);
+            };
+
+            // Effect to check URL for shared slam book links
+            useEffect(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const page = urlParams.get('page');
+                const id = urlParams.get('question_id');
+                if (page === 'answer' && id) {
+                    setQuestionUserId(id);
+                    setCurrentPage('answer');
+                }
+            }, []);
+
+            let content;
+            if (questionUserId && currentPage === 'answer') {
+                content = <AnswerPage showMessage={showMessage} />;
+            } else {
+                switch (currentPage) {
+                    case 'home':
+                        content = <HomePage setCurrentPage={setCurrentPage} />;
+                        break;
+                    case 'login':
+                        content = <LoginPage setCurrentPage={setCurrentPage} showMessage={showMessage} setUser={setUser} />;
+                        break;
+                    case 'register':
+                        content = <RegisterPage setCurrentPage={setCurrentPage} showMessage={showMessage} />;
+                        break;
+                    case 'questions':
+                        content = user ? <MyQuestionsPage user={user} showMessage={showMessage} setCurrentPage={setCurrentPage} /> : <LoginPage setCurrentPage={setCurrentPage} showMessage={showMessage} setUser={setUser} />;
+                        break;
+                    case 'report':
+                        content = user ? <ReportPage user={user} showMessage={showMessage} /> : <LoginPage setCurrentPage={setCurrentPage} showMessage={showMessage} setUser={setUser} />;
+                        break;
+                    case 'about':
+                        content = <AboutPage />;
+                        break;
+                    case 'contact':
+                        content = <ContactPage showMessage={showMessage} />;
+                        break;
+                    default:
+                        content = <HomePage setCurrentPage={setCurrentPage} />;
+                        break;
+                }
+            }
+
+            return (
+                <MainLayout
+                    user={user}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    showMessage={showMessage}
+                    showMobileNav={showMobileNav}
+                    setShowMobileNav={setShowMobileNav}
+                    questionUserId={questionUserId}
+                    setUser={setUser}
+                >
+                    <MessageBox text={message?.text} type={message?.type} onClose={() => setMessage(null)} />
+                    {content}
+                </MainLayout>
+            );
+        };
+        
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>

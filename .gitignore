@@ -1,0 +1,10 @@
+# Ignore the environment file that stores sensitive information
+.env
+
+# Ignore the directory for user-uploaded files
+# This prevents uploaded images and videos from being committed to Git
+uploads/
+
+# Ignore vendor directories (e.g., for libraries like PHPMailer)
+# You should manage these libraries via a package manager like Composer
+PHPMailer/
